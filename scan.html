@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+
+<body>
+
+<h2>Scan QR (Camera Only)</h2>
+
+<div id="reader" style="width:300px;"></div>
+
+<script>
+
+const URL = "https://script.google.com/macros/s/AKfycbzaOlH0WPgg66amKd0w-NWRXPKDMPbxCCstOKB-6J4Jrp3IEY1DXSiHy5tL6bwbWYaasQ/exec";
+
+function onScanSuccess(decodedText){
+
+  fetch(URL,{
+    method:"POST",
+    body: JSON.stringify({
+      action:"challan",
+      qr: decodedText
+    })
+  });
+
+  alert("Added: " + decodedText);
+}
+
+// CAMERA SCANNER ONLY (no image upload)
+let scanner = new Html5Qrcode("reader");
+
+Html5Qrcode.getCameras().then(devices => {
+
+  if (devices && devices.length) {
+
+    let cameraId = devices[0].id;
+
+    scanner.start(
+      cameraId,
+      {
+        fps: 10,
+        qrbox: 250
+      },
+      onScanSuccess
+    );
+  }
+
+}).catch(err => {
+  alert("Camera Error: " + err);
+});
+
+</script>
+
+</body>
+</html>

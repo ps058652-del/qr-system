@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>QR System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+<h2>Production Entry</h2>
+
+<input id="worker" placeholder="Worker"><br>
+<input id="s1" type="number" placeholder="Shift 1"><br>
+<input id="s2" type="number" placeholder="Shift 2"><br>
+<input id="s3" type="number" placeholder="Shift 3"><br>
+
+<select id="type"></select>
+
+<br><br>
+
+<button onclick="generateQR()">Generate QR</button>
+
+<div id="qrcode"></div>
+
+<script>
+
+const URL = "https://script.google.com/macros/s/AKfycbzaOlH0WPgg66amKd0w-NWRXPKDMPbxCCstOKB-6J4Jrp3IEY1DXSiHy5tL6bwbWYaasQ/exec";
+
+// Load types
+async function loadTypes(){
+  let res = await fetch(URL + "?type=list");
+  let types = await res.json();
+
+  let dropdown = document.getElementById("type");
+
+  types.forEach(t=>{
+    let opt = document.createElement("option");
+    opt.text = t;
+    dropdown.add(opt);
+  });
+}
+loadTypes();
+
+function generateQR(){
+
+  let s1 = Number(document.getElementById("s1").value || 0);
+  let s2 = Number(document.getElementById("s2").value || 0);
+  let s3 = Number(document.getElementById("s3").value || 0);
+
+  let total = s1 + s2 + s3;
+
+  let type = document.getElementById("type").value;
+  let worker = document.getElementById("worker").value;
+
+  let qrData = `M:${total}|T:${type}`;
+
+  document.getElementById("qrcode").innerHTML = "";
+
+  new QRCode(document.getElementById("qrcode"), qrData);
+
+  // SAVE DATA
+  fetch(URL, {
+    method: "POST",
+    body: JSON.stringify({
+      worker: worker,
+      s1: s1,
+      s2: s2,
+      s3: s3,
+      total: total,
+      grade: "A",
+      type: type,
+      qr: qrData
+    })
+  });
+}
+
+</script>
+
+</body>
+</html>
